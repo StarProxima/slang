@@ -99,7 +99,8 @@ class TranslationOverrides {
 
     return {
       for (final entry in node.entries.entries)
-        entry.key: (entry.value as StringTextNode).content.applyLinks(meta, {}),
+        _unquoteKey(entry.key):
+            (entry.value as StringTextNode).content.applyLinks(meta, {}),
     };
   }
 
@@ -206,4 +207,16 @@ extension TranslationOverridesStringExt on String {
     return applyParams(meta.types, meta.locale.underscoreTag, param)
         .applyLinks(meta, param);
   }
+}
+
+/// Removes surrounding double quotes from a map key.
+/// Numeric keys and keys containing dots are internally quoted
+/// by [_quoteKeyIfNeed] during model building to avoid conflicts
+/// with dot-notation paths. These quotes must be stripped when
+/// returning the map to the caller.
+String _unquoteKey(String key) {
+  if (key.length >= 2 && key.startsWith('"') && key.endsWith('"')) {
+    return key.substring(1, key.length - 1);
+  }
+  return key;
 }

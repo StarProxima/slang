@@ -154,6 +154,52 @@ void main() {
       expect(parsed, 'About 3,14 RR');
     });
   });
+
+  group('map', () {
+    test('Should return map with unquoted numeric keys', () {
+      final meta = _buildMetaWithOverrides({
+        'myMap(map)': {
+          '12': 'Hello',
+          '34': 'World',
+        },
+      });
+      final parsed = TranslationOverrides.map(meta, 'myMap');
+      expect(parsed, isNotNull);
+      expect(parsed, {'12': 'Hello', '34': 'World'});
+    });
+
+    test('Should return map with unquoted dot-containing keys', () {
+      final meta = _buildMetaWithOverrides({
+        'myMap(map)': {
+          'a.b': 'Hello',
+          'c.d': 'World',
+        },
+      });
+      final parsed = TranslationOverrides.map(meta, 'myMap');
+      expect(parsed, isNotNull);
+      expect(parsed, {'a.b': 'Hello', 'c.d': 'World'});
+    });
+
+    test('Should return map with regular string keys unchanged', () {
+      final meta = _buildMetaWithOverrides({
+        'myMap(map)': {
+          'hello': 'Hello',
+          'world': 'World',
+        },
+      });
+      final parsed = TranslationOverrides.map(meta, 'myMap');
+      expect(parsed, isNotNull);
+      expect(parsed, {'hello': 'Hello', 'world': 'World'});
+    });
+
+    test('Should return null for non-existent path', () {
+      final meta = _buildMetaWithOverrides({
+        'other': 'value',
+      });
+      final parsed = TranslationOverrides.map(meta, 'myMap');
+      expect(parsed, isNull);
+    });
+  });
 }
 
 TranslationMetadata<FakeAppLocale, FakeTranslations> _buildMetaWithOverrides(
